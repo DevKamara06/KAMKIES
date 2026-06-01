@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resto Express</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#F5F5F0;min-height:100vh}
+.nav{background:#fff;border-bottom:1px solid #e5e5e5;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.nav-brand{font-size:18px;font-weight:600;color:#1a1a1a;display:flex;align-items:center;gap:8px}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{padding:7px 16px;border-radius:8px;font-size:13px;cursor:pointer;border:none;background:transparent;color:#666;display:flex;align-items:center;gap:6px;transition:all .15s;font-family:inherit}
+.nav-tab:hover{background:#f0f0ec;color:#1a1a1a}
+.nav-tab.active{background:#f0f0ec;color:#1a1a1a;font-weight:500}
+.cart-badge{background:#D85A30;color:#fff;border-radius:999px;font-size:10px;padding:1px 6px;font-weight:600}
+.page{display:none;padding:1.5rem;max-width:1100px;margin:0 auto}
+.page.active{display:block}
+.grid-products{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:1rem}
+.product-card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.product-card:hover{border-color:#ccc;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.product-img{height:120px;display:flex;align-items:center;justify-content:center;font-size:50px;background:#f9f9f7}
+.product-body{padding:12px}
+.product-name{font-size:14px;font-weight:500;color:#1a1a1a}
+.product-desc{font-size:12px;color:#888;margin-top:4px;line-height:1.4}
+.product-footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.product-price{font-size:15px;font-weight:600;color:#D85A30}
+.btn-add{width:32px;height:32px;border-radius:50%;border:1px solid #ddd;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#333;font-size:18px;transition:all .15s}
+.btn-add:hover{background:#D85A30;border-color:#D85A30;color:#fff}
+.section-title{font-size:16px;font-weight:600;margin-bottom:1rem;color:#1a1a1a}
+.cart-empty{text-align:center;padding:3rem;color:#999;font-size:14px}
+.cart-item{background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.cart-item-emoji{font-size:28px;width:40px;text-align:center}
+.cart-item-info{flex:1}
+.cart-item-name{font-size:14px;font-weight:500;color:#1a1a1a}
+.cart-item-price{font-size:12px;color:#999;margin-top:2px}
+.qty-ctrl{display:flex;align-items:center;gap:8px}
+.qty-btn{width:28px;height:28px;border-radius:50%;border:1px solid #ddd;background:transparent;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;color:#333;font-family:inherit}
+.qty-btn:hover{background:#f0f0ec}
+.qty-num{font-size:14px;font-weight:500;min-width:20px;text-align:center}
+.cart-total-box{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:1rem 1.25rem;margin-top:1rem}
+.total-row{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;color:#666}
+.total-final{display:flex;justify-content:space-between;font-size:16px;font-weight:600;border-top:1px solid #e5e5e5;margin-top:8px;padding-top:10px;color:#1a1a1a}
+.btn-checkout{width:100%;padding:11px;background:#D85A30;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;margin-top:12px;transition:opacity .15s;font-family:inherit}
+.btn-checkout:hover{opacity:.88}
+.form-section{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.form-label{font-size:12px;color:#666;font-weight:500}
+.form-group input,.form-group select,.form-group textarea{font-size:14px;padding:9px 11px;border:1px solid #ddd;border-radius:8px;font-family:inherit;outline:none;transition:border-color .15s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#D85A30}
+.form-group textarea{resize:vertical;min-height:70px}
+.btn-primary{padding:10px 22px;background:#D85A30;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;transition:opacity .15s;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+.btn-primary:hover{opacity:.88}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed}
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+.metric-card{background:#f9f9f7;border-radius:10px;padding:1rem;text-align:center}
+.metric-val{font-size:24px;font-weight:600;color:#1a1a1a}
+.metric-lbl{font-size:12px;color:#888;margin-top:4px}
+.orders-table{background:#fff;border:1px solid #e5e5e5;border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f9f9f7;padding:10px 14px;text-align:left;font-weight:500;color:#888;font-size:12px}
+td{padding:10px 14px;border-top:1px solid #f0f0ec;color:#1a1a1a;vertical-align:middle}
+.badge{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:500}
+.badge-pending{background:#FAEEDA;color:#854F0B}
+.badge-prep{background:#E6F1FB;color:#185FA5}
+.badge-done{background:#EAF3DE;color:#3B6D11}
+.badge-cancel{background:#FCEBEB;color:#A32D2D}
+.btn-sm{padding:4px 10px;border-radius:6px;border:1px solid #ddd;background:transparent;font-size:12px;cursor:pointer;color:#333;margin-right:4px;font-family:inherit}
+.btn-sm:hover{background:#f0f0ec}
+.btn-danger{color:#A32D2D;border-color:#F09595}
+.btn-danger:hover{background:#FCEBEB}
+.btn-success{color:#3B6D11;border-color:#97C459}
+.btn-success:hover{background:#EAF3DE}
+.filter-btn{padding:5px 14px;border-radius:999px;border:1px solid #ddd;background:transparent;font-size:12px;cursor:pointer;color:#666;font-family:inherit}
+.filter-btn.active{background:#D85A30;color:#fff;border-color:#D85A30}
+.cat-btn{padding:5px 14px;border-radius:999px;border:1px solid #ddd;background:transparent;font-size:12px;cursor:pointer;color:#666;margin-right:6px;margin-bottom:6px;font-family:inherit}
+.cat-btn.active{background:#D85A30;color:#fff;border-color:#D85A30}
+.toast{position:fixed;bottom:24px;right:24px;background:#1a1a1a;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:9999;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:400px}
+.login-card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:2rem;width:360px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.login-title{font-size:16px;font-weight:600;margin-bottom:4px;color:#1a1a1a}
+.login-sub{font-size:13px;color:#888;margin-bottom:1.5rem}
+.login-err{font-size:12px;color:#A32D2D;margin-top:8px;display:none}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px}
+.spinner-dark{border:2px solid rgba(0,0,0,.15);border-top-color:#D85A30}
+@keyframes spin{to{transform:rotate(360deg)}}
+.refresh-btn{padding:6px 14px;border-radius:8px;border:1px solid #ddd;background:#fff;font-size:12px;cursor:pointer;color:#555;display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+.refresh-btn:hover{background:#f0f0ec}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand"><i class="ti ti-tools-kitchen-2"></i> Resto Express</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('catalogue')"><i class="ti ti-menu-2"></i> Menu</button>
+    <button class="nav-tab" onclick="showPage('panier')"><i class="ti ti-shopping-cart"></i> Panier <span class="cart-badge" id="cart-count">0</span></button>
+    <button class="nav-tab" onclick="showPage('commande')"><i class="ti ti-clipboard-list"></i> Commander</button>
+    <button class="nav-tab" onclick="showPage('admin')"><i class="ti ti-lock"></i> Admin</button>
+  </div>
+</nav>
+
+<div id="page-catalogue" class="page active">
+  <div class="section-title">Notre Menu</div>
+  <div id="cat-filter" style="margin-bottom:1rem"></div>
+  <div class="grid-products" id="products-grid"></div>
+</div>
+
+<div id="page-panier" class="page">
+  <div class="section-title">Mon Panier</div>
+  <div id="cart-items"></div>
+  <div id="cart-total-section"></div>
+</div>
+
+<div id="page-commande" class="page">
+  <div class="section-title">Finaliser la commande</div>
+  <div class="form-section">
+    <div style="font-size:14px;font-weight:600;margin-bottom:12px">Vos informations</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Nom complet *</label><input type="text" id="f-nom" placeholder="Jean Dupont"></div>
+      <div class="form-group"><label class="form-label">Téléphone *</label><input type="text" id="f-tel" placeholder="+225 07 00 00 00"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Adresse de livraison *</label><input type="text" id="f-addr" placeholder="Rue, quartier, ville"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Heure souhaitée</label><input type="time" id="f-heure" value="12:00"></div>
+      <div class="form-group"><label class="form-label">Mode de paiement</label>
+        <select id="f-pmt">
+          <option>Cash à la livraison</option>
+          <option>Mobile Money (MTN)</option>
+          <option>Mobile Money (Orange)</option>
+          <option>Virement bancaire</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Instructions spéciales</label><textarea id="f-note" placeholder="Allergies, préférences..."></textarea></div>
+  </div>
+  <div class="form-section">
+    <div style="font-size:14px;font-weight:600;margin-bottom:10px">Récapitulatif</div>
+    <div id="order-recap"></div>
+  </div>
+  <button class="btn-primary" id="btn-confirm" onclick="passerCommande()"><i class="ti ti-check"></i> Confirmer la commande</button>
+</div>
+
+<div id="page-admin" class="page">
+  <div id="admin-content"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://uynrenwbfwzyihhgwfey.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_ncGEPfWAcldNKTMqEXjIKQ_O1m4tBmO';
+const ADMIN_PASSWORD = 'admin2024';
+
+const PRODUITS = [
+  {id:1,nom:"Attiéké Poisson",prix:2500,cat:"Plats",emoji:"🐟",desc:"Attiéké frais avec poisson grillé et sauce tomate"},
+  {id:2,nom:"Riz Sauce Graine",prix:2000,cat:"Plats",emoji:"🍚",desc:"Riz blanc à la sauce de graine et viande de bœuf"},
+  {id:3,nom:"Alloco Poulet",prix:2800,cat:"Plats",emoji:"🍌",desc:"Bananes plantain frites avec poulet braisé"},
+  {id:4,nom:"Foutou Soupe",prix:3000,cat:"Plats",emoji:"🥣",desc:"Foutou igname avec soupe de poisson ou viande"},
+  {id:5,nom:"Jus Gingembre",prix:500,cat:"Boissons",emoji:"🥤",desc:"Jus naturel de gingembre frais maison"},
+  {id:6,nom:"Bissap",prix:500,cat:"Boissons",emoji:"🌺",desc:"Jus d'hibiscus rouge sucré et rafraîchissant"},
+  {id:7,nom:"Eau Minérale",prix:300,cat:"Boissons",emoji:"💧",desc:"Bouteille d'eau minérale 50cl"},
+  {id:8,nom:"Beignets Haricots",prix:800,cat:"Entrées",emoji:"🫘",desc:"Beignets de haricots frits croustillants"},
+  {id:9,nom:"Salade Avocat",prix:1200,cat:"Entrées",emoji:"🥑",desc:"Salade fraîche à l'avocat et vinaigrette citron"},
+  {id:10,nom:"Gâteau Banane",prix:700,cat:"Desserts",emoji:"🍰",desc:"Moelleux à la banane plantain et noix de coco"},
+];
+
+let panier = JSON.parse(localStorage.getItem('rp_panier')||'[]');
+let activeCat = 'Tous';
+let activeFilter = 'Tous';
+let adminLoggedIn = false;
+let allCommandes = [];
+
+async function sbFetch(path, method='GET', body=null){
+  const opts = {
+    method,
+    headers:{
+      'Content-Type':'application/json',
+      'apikey': SUPABASE_KEY,
+      'Authorization': 'Bearer ' + SUPABASE_KEY,
+      'Prefer': 'return=representation'
+    }
+  };
+  if(body) opts.body = JSON.stringify(body);
+  const r = await fetch(SUPABASE_URL + '/rest/v1/' + path, opts);
+  if(!r.ok){ const e = await r.text(); throw new Error(e); }
+  const txt = await r.text();
+  return txt ? JSON.parse(txt) : [];
+}
+
+function saveLocal(){ localStorage.setItem('rp_panier', JSON.stringify(panier)); }
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+function updateCartBadge(){
+  document.getElementById('cart-count').textContent = panier.reduce((s,i)=>s+i.qte,0);
+}
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  ['catalogue','panier','commande','admin'].forEach((n,i)=>{
+    if(n===p) document.querySelectorAll('.nav-tab')[i].classList.add('active');
+  });
+  if(p==='panier') renderPanier();
+  if(p==='commande') renderRecap();
+  if(p==='admin') renderAdminPage();
+}
+
+function renderCatalogue(){
+  const cats = ['Tous',...new Set(PRODUITS.map(p=>p.cat))];
+  document.getElementById('cat-filter').innerHTML = cats.map(c=>
+    `<button class="cat-btn${c===activeCat?' active':''}" onclick="setCat('${c}')">${c}</button>`
+  ).join('');
+  const list = activeCat==='Tous' ? PRODUITS : PRODUITS.filter(p=>p.cat===activeCat);
+  document.getElementById('products-grid').innerHTML = list.map(p=>`
+    <div class="product-card">
+      <div class="product-img">${p.emoji}</div>
+      <div class="product-body">
+        <div class="product-name">${p.nom}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-footer">
+          <span class="product-price">${p.prix.toLocaleString()} F</span>
+          <button class="btn-add" onclick="ajouterAuPanier(${p.id})"><i class="ti ti-plus"></i></button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function setCat(c){ activeCat=c; renderCatalogue(); }
+
+function ajouterAuPanier(id){
+  const prod = PRODUITS.find(p=>p.id===id);
+  const ex = panier.find(i=>i.id===id);
+  if(ex) ex.qte++; else panier.push({...prod, qte:1});
+  saveLocal(); updateCartBadge();
+  toast(prod.emoji + ' ' + prod.nom + ' ajouté !');
+}
+
+function renderPanier(){
+  const ci = document.getElementById('cart-items');
+  const cs = document.getElementById('cart-total-section');
+  if(!panier.length){
+    ci.innerHTML='<div class="cart-empty"><i class="ti ti-shopping-cart" style="font-size:40px;display:block;margin-bottom:8px"></i>Votre panier est vide</div>';
+    cs.innerHTML=''; return;
+  }
+  ci.innerHTML = panier.map(i=>`
+    <div class="cart-item">
+      <div class="cart-item-emoji">${i.emoji}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${i.nom}</div>
+        <div class="cart-item-price">${i.prix.toLocaleString()} F / unité</div>
+      </div>
+      <div class="qty-ctrl">
+        <button class="qty-btn" onclick="changeQte(${i.id},-1)"><i class="ti ti-minus" style="font-size:12px"></i></button>
+        <span class="qty-num">${i.qte}</span>
+        <button class="qty-btn" onclick="changeQte(${i.id},1)"><i class="ti ti-plus" style="font-size:12px"></i></button>
+      </div>
+      <div style="font-size:14px;font-weight:600;min-width:80px;text-align:right">${(i.prix*i.qte).toLocaleString()} F</div>
+    </div>`).join('');
+  const sous = panier.reduce((s,i)=>s+i.prix*i.qte,0);
+  cs.innerHTML=`<div class="cart-total-box">
+    <div class="total-row"><span>Sous-total</span><span>${sous.toLocaleString()} F</span></div>
+    <div class="total-row"><span>Livraison</span><span>1 000 F</span></div>
+    <div class="total-final"><span>Total</span><span>${(sous+1000).toLocaleString()} F</span></div>
+    <button class="btn-checkout" onclick="showPage('commande')"><i class="ti ti-arrow-right"></i> Passer la commande</button>
+  </div>`;
+}
+
+function changeQte(id, delta){
+  const idx = panier.findIndex(i=>i.id===id);
+  panier[idx].qte += delta;
+  if(panier[idx].qte <= 0) panier.splice(idx,1);
+  saveLocal(); updateCartBadge(); renderPanier();
+}
+
+function renderRecap(){
+  const r = document.getElementById('order-recap');
+  if(!panier.length){
+    r.innerHTML='<div style="color:#999;font-size:13px">Aucun article dans le panier.</div>'; return;
+  }
+  const sous = panier.reduce((s,i)=>s+i.prix*i.qte,0);
+  r.innerHTML=`<div style="font-size:13px;color:#666;line-height:1.9">${panier.map(i=>`${i.emoji} ${i.nom} × ${i.qte} — ${(i.prix*i.qte).toLocaleString()} F`).join('<br>')}</div>
+  <div style="margin-top:10px;font-size:15px;font-weight:600">Total : ${(sous+1000).toLocaleString()} F <span style="font-size:12px;font-weight:400;color:#888">(livraison incluse)</span></div>`;
+}
+
+async function passerCommande(){
+  const nom = document.getElementById('f-nom').value.trim();
+  const tel = document.getElementById('f-tel').value.trim();
+  const addr = document.getElementById('f-addr').value.trim();
+  if(!nom||!tel||!addr){ toast('⚠ Veuillez remplir les champs obligatoires'); return; }
+  if(!panier.length){ toast('⚠ Votre panier est vide'); return; }
+  const btn = document.getElementById('btn-confirm');
+  btn.innerHTML='<span class="spinner"></span> Envoi en cours...';
+  btn.disabled = true;
+  const sous = panier.reduce((s,i)=>s+i.prix*i.qte,0);
+  const num = '#' + Date.now().toString().slice(-6);
+  try{
+    await sbFetch('commandes', 'POST', {
+      numero: num,
+      client: nom, telephone: tel, adresse: addr,
+      paiement: document.getElementById('f-pmt').value,
+      heure_livraison: document.getElementById('f-heure').value,
+      note: document.getElementById('f-note').value,
+      articles: panier,
+      sous_total: sous, livraison: 1000, total: sous+1000,
+      statut: 'En attente'
+    });
+    panier=[]; saveLocal(); updateCartBadge();
+    toast('✅ Commande ' + num + ' confirmée !');
+    ['f-nom','f-tel','f-addr','f-note'].forEach(id=>document.getElementById(id).value='');
+    btn.innerHTML='<i class="ti ti-check"></i> Confirmer la commande';
+    btn.disabled = false;
+    showPage('catalogue');
+  } catch(e){
+    toast('❌ Erreur : ' + e.message);
+    btn.innerHTML='<i class="ti ti-check"></i> Confirmer la commande';
+    btn.disabled = false;
+  }
+}
+
+function renderAdminPage(){
+  const ac = document.getElementById('admin-content');
+  if(!adminLoggedIn){
+    ac.innerHTML=`<div class="login-wrap">
+      <div class="login-card">
+        <div style="width:48px;height:48px;border-radius:50%;background:#FAEEDA;display:flex;align-items:center;justify-content:center;margin-bottom:1rem">
+          <i class="ti ti-lock" style="font-size:22px;color:#854F0B"></i>
+        </div>
+        <div class="login-title">Accès administrateur</div>
+        <div class="login-sub">Réservé au personnel du restaurant</div>
+        <div class="form-group"><label class="form-label">Mot de passe</label>
+          <input type="password" id="admin-pwd" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <button class="btn-primary" style="width:100%;justify-content:center" onclick="doLogin()">
+          <i class="ti ti-login"></i> Se connecter
+        </button>
+        <div class="login-err" id="login-err">Mot de passe incorrect</div>
+      </div>
+    </div>`;
+  } else {
+    renderAdmin();
+  }
+}
+
+function doLogin(){
+  const pwd = document.getElementById('admin-pwd').value;
+  if(pwd === ADMIN_PASSWORD){ adminLoggedIn=true; renderAdmin(); }
+  else { document.getElementById('login-err').style.display='block'; }
+}
+
+async function renderAdmin(){
+  const ac = document.getElementById('admin-content');
+  ac.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+    <div class="section-title" style="margin:0">Tableau de bord</div>
+    <div style="display:flex;gap:8px">
+      <button class="refresh-btn" onclick="renderAdmin()"><i class="ti ti-refresh"></i> Actualiser</button>
+      <button class="refresh-btn" onclick="doLogout()"><i class="ti ti-logout"></i> Déconnexion</button>
+    </div>
+  </div>
+  <div id="admin-body"><div style="text-align:center;padding:2rem;color:#888;font-size:14px">
+    <span class="spinner spinner-dark"></span> Chargement des commandes...
+  </div></div>`;
+  try{
+    allCommandes = await sbFetch('commandes?order=date_commande.desc');
+    renderAdminBody();
+  } catch(e){
+    document.getElementById('admin-body').innerHTML=
+      `<div style="color:#A32D2D;font-size:13px;padding:1rem;background:#FCEBEB;border-radius:8px">
+        <strong>Erreur de connexion :</strong> ${e.message}
+      </div>`;
+  }
+}
+
+function renderAdminBody(){
+  const cmds = allCommandes;
+  const total = cmds.reduce((s,c)=>s+c.total,0);
+  const att = cmds.filter(c=>c.statut==='En attente').length;
+  const done = cmds.filter(c=>c.statut==='Livré').length;
+  const filtered = activeFilter==='Tous' ? cmds : cmds.filter(c=>c.statut===activeFilter);
+  document.getElementById('admin-body').innerHTML=`
+  <div class="metric-grid">
+    <div class="metric-card"><div class="metric-val">${cmds.length}</div><div class="metric-lbl">Total commandes</div></div>
+    <div class="metric-card"><div class="metric-val">${att}</div><div class="metric-lbl">En attente</div></div>
+    <div class="metric-card"><div class="metric-val">${done}</div><div class="metric-lbl">Livrées</div></div>
+    <div class="metric-card"><div class="metric-val">${total.toLocaleString()} F</div><div class="metric-lbl">Chiffre d'affaires</div></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+    <div style="font-size:14px;font-weight:600">Commandes (${filtered.length})</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      ${['Tous','En attente','En préparation','Livré','Annulé'].map(f=>
+        `<button class="filter-btn${f===activeFilter?' active':''}" onclick="setFilter('${f}')">${f}</button>`
+      ).join('')}
+    </div>
+  </div>
+  <div class="orders-table"><table>
+    <thead><tr><th>#</th><th>Client</th><th>Articles</th><th>Total</th><th>Paiement</th><th>Statut</th><th>Actions</th></tr></thead>
+    <tbody>${filtered.length ? filtered.map(c=>{
+      const arts = (c.articles||[]).map(a=>`${a.emoji||''}${a.nom}×${a.qte}`).join(', ');
+      const sc = c.statut==='En attente'?'pending':c.statut==='En préparation'?'prep':c.statut==='Livré'?'done':'cancel';
+      const d = new Date(c.date_commande).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+      return `<tr>
+        <td><div style="font-weight:600">${c.numero||c.id.slice(0,8)}</div><div style="font-size:11px;color:#999">${d}</div></td>
+        <td><div style="font-weight:500">${c.client}</div><div style="font-size:11px;color:#999">${c.telephone}</div></td>
+        <td><div style="font-size:12px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${arts}">${arts}</div></td>
+        <td style="font-weight:600">${c.total.toLocaleString()} F</td>
+        <td style="font-size:12px">${c.paiement}</td>
+        <td><span class="badge badge-${sc}">${c.statut}</span></td>
+        <td>
+          ${c.statut==='En attente'?`<button class="btn-sm btn-success" onclick="updateStatut('${c.id}','En préparation')">Préparer</button>`:''}
+          ${c.statut==='En préparation'?`<button class="btn-sm btn-success" onclick="updateStatut('${c.id}','Livré')">Livré</button>`:''}
+          ${c.statut!=='Livré'&&c.statut!=='Annulé'?`<button class="btn-sm btn-danger" onclick="updateStatut('${c.id}','Annulé')">Annuler</button>`:''}
+        </td>
+      </tr>`;
+    }).join('') : `<tr><td colspan="7" style="text-align:center;color:#999;padding:2rem">Aucune commande</td></tr>`}
+    </tbody>
+  </table></div>`;
+}
+
+function setFilter(f){ activeFilter=f; renderAdminBody(); }
+
+async function updateStatut(id, statut){
+  try{
+    await sbFetch(`commandes?id=eq.${id}`, 'PATCH', {statut});
+    const cmd = allCommandes.find(c=>c.id===id);
+    if(cmd) cmd.statut = statut;
+    renderAdminBody();
+    toast('Commande mise à jour → ' + statut);
+  } catch(e){ toast('Erreur : ' + e.message); }
+}
+
+function doLogout(){ adminLoggedIn=false; renderAdminPage(); }
+
+renderCatalogue();
+updateCartBadge();
+</script>
+</body>
+</html>
